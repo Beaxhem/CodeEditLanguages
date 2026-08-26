@@ -30,6 +30,23 @@ fi
 set -euo pipefail
 
 # build the framework project `CodeLanguages-Container`
+#
+# Built without debug symbols on purpose. The product is a static archive, and the
+# grammar target inside it is pre-linked (`ld -r`) into a single `TreeSitterSQL.o`,
+# which keeps a debug *map* — stabs pointing at the `parser.o` and `scanner.o` this
+# build wrote under `DerivedData/`. This script deletes `DerivedData` at the end, so
+# every later `dsymutil` run over an app that links this framework chased four dead
+# paths and said so:
+#
+#   (arm64) .../TreeSitterSQL.build/Objects-normal/arm64/parser.o unable to open
+#   object file: No such file or directory
+#
+# Keeping the intermediates would not fix it either: the paths are absolute and point
+# into whichever machine built the binary, so anyone else linking the committed
+# framework saw the same four warnings. No `-g`, no debug map, nothing to chase. The
+# cost is that a crash inside the generated parser symbolicates to an address rather
+# than a line of `parser.c`, which is a generated state table nobody reads anyway; the
+# archive is 5 KB smaller, so size is not the argument.
 status "Clean Building CodeLanguages-Container.xcodeproj..."
 xcodebuild \
     -project CodeLanguages-Container/CodeLanguages-Container.xcodeproj \
@@ -39,6 +56,8 @@ xcodebuild \
     -configuration Release \
     ARCHS="arm64 x86_64" \
     ONLY_ACTIVE_ARCH=NO \
+    GCC_GENERATE_DEBUGGING_SYMBOLS=NO \
+    DEBUG_INFORMATION_FORMAT=dwarf \
     $QUIET_FLAG clean build &> $QUIET_OUTPUT
 status "Build complete!"
 

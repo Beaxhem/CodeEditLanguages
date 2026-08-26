@@ -43,6 +43,14 @@ staticlib` — wrapped as `CodeLanguagesContainer.xcframework.zip`, which is wha
 Querynaut's App Store build needs. See `BUILDING_DEPENDENCIES.md` in the app repo for
 how the other vendored binaries are handled.
 
+The build passes `GCC_GENERATE_DEBUGGING_SYMBOLS=NO`, which is a change from upstream.
+The grammar is pre-linked into a single `TreeSitterSQL.o` that would otherwise carry a
+debug map pointing at intermediate object files under this repo's `DerivedData` — a
+directory the script deletes on its way out, at absolute paths belonging to whoever ran
+it. Every `dsymutil` over an app linking the result then reported four dead objects
+(`parser.o` and `scanner.o`, twice each, once per architecture). The script header has
+the longer version.
+
 ## Merging upstream
 
 ```
