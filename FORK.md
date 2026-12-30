@@ -24,6 +24,7 @@ fork rather than from swapping the dependency.
 | `CodeLanguage+Definitions.swift` | `allLanguages` is `[.sql]`; only `sql` and `default` remain |
 | `TreeSitterModel.swift` | `query(for:)` and the lazy query vars reduced to `sqlQuery` |
 | `Resources/` | every grammar's `.scm` queries removed except `tree-sitter-sql` |
+| `tree-sitter-sql/highlights.scm` | numbers are matched by a regular expression, not a Lua pattern; they, `TRUE`, `FALSE` and `NULL` come before strings |
 | `CodeLanguages_Container.h` | one `extern` left: `tree_sitter_sql()` |
 | `CodeLanguages-Container.xcodeproj` | 36 of 37 Swift package references removed |
 

@@ -29,22 +29,22 @@
     name: (keyword_cast) @function.call
     parameter: [(literal)]?)))
 
+; Querynaut fork: these two before the strings, as the capture named first wins and every value is a literal. The numbers
+; are found by a regular expression: they were Lua patterns, which matched nothing here. And NULL is a value, not a type.
+[
+ (keyword_true)
+ (keyword_false)
+ (keyword_null)
+] @boolean
+
+((literal) @number
+   (#match? @number "^[-+]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][-+]?[0-9]+)?$"))
+
 (literal) @string
 (comment) @comment @spell
 (marginalia) @comment
 
-((literal) @number
-   (#match? @number "^%d+$"))
-
-((literal) @float
-  (#match? @float "^[-|+]?%d*\.%d*$"))
-
 (parameter) @parameter
-
-[
- (keyword_true)
- (keyword_false)
-] @boolean
 
 [
  (keyword_asc)
@@ -334,7 +334,6 @@
 
 [
   (keyword_int)
-  (keyword_null)
   (keyword_boolean)
   (keyword_binary)
   (keyword_varbinary)
